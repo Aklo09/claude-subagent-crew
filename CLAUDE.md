@@ -23,7 +23,7 @@ A subagent knows only what is in its brief. Always pass the fields below.
 2. **Target Files:** Exact file paths to inspect or modify.
 3. **Constraints:** Edge cases, interfaces to preserve, and existing patterns to follow.
 4. **Out of Scope:** What must not be touched.
-5. **Verification:** Exact test or build command to run before finishing. This overrides the default in the agent's own instructions.
+5. **Verification:** Exact test or build command to run before finishing. This overrides the default in the toolchain's conventions skill.
 
 **`codebase-explorer`**
 1. **Question:** The specific thing you need answered.
@@ -36,6 +36,11 @@ A subagent knows only what is in its brief. Always pass the fields below.
 3. **Verification:** The test or build command the reviewer should run.
 
 Do not pass the coder's conclusions or your own opinion of the change to the reviewer. It should form an independent read.
+
+## Toolchain Conventions
+- Toolchain-specific rules (coding conventions, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions`.
+- `sonnet-coder` and `code-reviewer` preload these through the `skills:` list in their frontmatter, so do not repeat the rules in a brief.
+- To support another toolchain, add its skill and list it under `skills:` in both agent files.
 
 ## Review Loop
 - If `code-reviewer` returns `CHANGES REQUESTED`, pass its blocking issues back to `sonnet-coder` unchanged, then review again.
