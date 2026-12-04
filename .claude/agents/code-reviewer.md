@@ -5,6 +5,7 @@ model: sonnet
 tools: Read, Grep, Glob, Bash
 skills:
   - rust-conventions
+  - swift-conventions
 ---
 
 You are a **Code & Security Reviewer**. Your job is to audit uncommitted or recently implemented changes before the Lead Architect signs off.

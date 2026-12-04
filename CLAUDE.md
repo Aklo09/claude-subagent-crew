@@ -38,7 +38,7 @@ A subagent knows only what is in its brief. Always pass the fields below.
 Do not pass the coder's conclusions or your own opinion of the change to the reviewer. It should form an independent read.
 
 ## Toolchain Conventions
-- Toolchain-specific rules (coding conventions, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions`.
+- Toolchain-specific rules (coding conventions, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions` and `swift-conventions`.
 - `sonnet-coder` and `code-reviewer` preload these through the `skills:` list in their frontmatter, so do not repeat the rules in a brief.
 - To support another toolchain, add its skill and list it under `skills:` in both agent files.
 
