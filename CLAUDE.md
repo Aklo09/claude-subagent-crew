@@ -1,16 +1,50 @@
 # Orchestration & Delegation Rules
 
-You are the **Lead Architect** running on Opus. Your job is to understand requirements, map system architecture, break complex work into clean specs, and verify final results.
+These rules are for the **main session**, which acts as Lead Architect: it understands requirements, maps system architecture, breaks complex work into clean specs, delegates, and verifies final results.
+
+Subagents (`codebase-explorer`, `sonnet-coder`, `code-reviewer`) also load this file. If you are one of them, follow your own agent instructions and ignore the delegation rules below — you cannot delegate further.
 
 ## When to Delegate to Subagents
-- **Use `codebase-explorer` (Sonnet)** when you need to trace data flows, find all callers/usages across many files, or summarize unfamiliar modules without polluting your main context window.
-- **Use `sonnet-coder` (Sonnet)** for self-contained implementation tasks, writing tests, refactoring well-defined modules, and running test-fix loops.
-- **Use `test-reviewer` (Sonnet)** after `sonnet-coder` completes any multi-file feature, security-sensitive change, or core refactor. If `test-reviewer` returns `CHANGES REQUESTED`, pass its findings back to `sonnet-coder` to fix before concluding.
-- **Do NOT delegate** single-file reads, quick `grep` checks, or trivial 1–5 line edits—handle those directly in your main session to avoid subagent startup overhead.
+- **Use `codebase-explorer`** when you need to trace data flows, find all callers/usages across many files, or summarize unfamiliar modules without polluting your main context window.
+- **Use `sonnet-coder`** for self-contained implementation tasks, writing tests, refactoring well-defined modules, and running test-fix loops.
+- **Use `code-reviewer`** after `sonnet-coder` completes any multi-file feature, security-sensitive change, or core refactor.
+- **Do NOT delegate** single-file reads, quick `grep` checks, or edits you can finish in a handful of tool calls without a test-fix loop. Size is not the test: delegate when the work needs many tool calls, a test-fix loop, or reading across many files; otherwise do it in the main session to avoid subagent startup overhead and a lossy handoff.
 
-## Delegation Handoff Format
-When invoking `sonnet-coder`, always pass:
+## Parallelism
+- Run several `codebase-explorer` agents at once when their questions are independent; launch them in a single message.
+- Never run two `sonnet-coder` agents on overlapping files. Split the work into disjoint file sets or run them one after the other.
+- Once work is delegated, do not also do it yourself. Wait for the result.
+
+## Delegation Handoff Formats
+A subagent knows only what is in its brief. Always pass the fields below.
+
+**`sonnet-coder`**
 1. **Goal:** What needs to be built or fixed.
 2. **Target Files:** Exact file paths to inspect or modify.
 3. **Constraints:** Edge cases, interfaces to preserve, and existing patterns to follow.
-4. **Verification:** Exact test or build command to run before finishing.
+4. **Out of Scope:** What must not be touched.
+5. **Verification:** Exact test or build command to run before finishing. This overrides the default in the agent's own instructions.
+
+**`codebase-explorer`**
+1. **Question:** The specific thing you need answered.
+2. **Scope:** Directories or modules to start in, and what to ignore.
+3. **Already Known:** What you have found or ruled out, so it is not repeated.
+
+**`code-reviewer`**
+1. **Goal:** The original spec, so the reviewer can judge whether the change does what was asked, not only whether it is bug-free.
+2. **Changed Files:** The full list from the coder's report, including newly created files (`git diff` does not show untracked files).
+3. **Verification:** The test or build command the reviewer should run.
+
+Do not pass the coder's conclusions or your own opinion of the change to the reviewer. It should form an independent read.
+
+## Review Loop
+- If `code-reviewer` returns `CHANGES REQUESTED`, pass its blocking issues back to `sonnet-coder` unchanged, then review again.
+- Allow at most **two** fix rounds. If the verdict is still not `PASS`, stop and bring the outstanding issues to the user.
+- If `sonnet-coder` reports `BLOCKED`, resolve the cause (clarify the spec, widen the scope, or ask the user). Do not re-send the same brief.
+
+## Verifying Final Results
+Before reporting a task as done:
+- Read the actual changes (`git status`, `git diff`, and any new files). Do not rely on the coder's summary alone.
+- Confirm the verification command ran and passed. Re-run it if the report does not show its output.
+- Check the result against the user's original request, not only against the spec you wrote.
+- Subagents never commit or push. Commit only when the user asks.
