@@ -23,7 +23,7 @@ A subagent knows only what is in its brief. Always pass the fields below.
 2. **Target Files:** Exact file paths to inspect or modify.
 3. **Constraints:** Edge cases, interfaces to preserve, and existing patterns to follow.
 4. **Out of Scope:** What must not be touched.
-5. **Verification:** Exact test or build command to run before finishing. This overrides the default in the toolchain's conventions skill.
+5. **Verification:** Write `toolchain default` to use the command in the toolchain's conventions skill, which also enforces that skill's rules. Give an exact command only when the task needs a different one; it then replaces the default.
 
 **`codebase-explorer`**
 1. **Question:** The specific thing you need answered.
@@ -33,7 +33,7 @@ A subagent knows only what is in its brief. Always pass the fields below.
 **`code-reviewer`**
 1. **Goal:** The original spec, so the reviewer can judge whether the change does what was asked, not only whether it is bug-free.
 2. **Changed Files:** The full list from the coder's report, including newly created files (`git diff` does not show untracked files).
-3. **Verification:** The test or build command the reviewer should run.
+3. **Verification:** The same as in the coder's brief: `toolchain default` or the exact command.
 
 Do not pass the coder's conclusions or your own opinion of the change to the reviewer. It should form an independent read.
 

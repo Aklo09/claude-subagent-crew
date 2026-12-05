@@ -23,6 +23,15 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 
 Small jobs are not delegated: the lead does single-file reads, quick searches and short edits itself. It also writes READMEs and design notes itself, while the coder documents the code it changes.
 
+## Trial run
+
+The template has been run end to end once, in December 2026, on a small Rust library (a parser for duration strings such as `1h30m`) with the subagents on Sonnet.
+
+- **A normal task.** The brief gave the goal, the files and the constraints, and none of the coding rules. The coder still followed the Rust conventions from its preloaded skill: `thiserror`, no `unwrap` or `unsafe`, formatted code, documented errors. The change passed review, and the lead's own re-run of the checks was clean.
+- **A review with planted defects.** The reviewer was given a change with nine deliberate defects that still passed `cargo clippy` and `cargo test`: a wrong return value, a wrong signature, an `unwrap`, a lossy cast, an `unsafe` block, a silenced lint, a doc comment that contradicted the code, missing tests, and a new file left out of its brief. It reported all nine. The coder fixed them in one round and the second review passed.
+
+That is a single run of five agent launches, so it shows that nothing is obviously broken, not that the crew is reliable. The default Rust verification command has since been tightened and now rejects `unwrap` and `unsafe` in non-test code before review. Not yet exercised: the Swift skill (its commands have never been run), application crates, the `BLOCKED` path, the two-round limit on fixes, and `codebase-explorer`.
+
 ## Using it
 
 1. Copy `CLAUDE.md` and the `.claude/` folder into the root of your project. If the project already has a `CLAUDE.md`, merge the contents.

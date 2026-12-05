@@ -20,7 +20,7 @@ The `doc-writing` skill covers readability. This is the Swift format:
 - Refer to other symbols with double backticks (for example ``` ``Parser/parse(_:)`` ```) so that DocC links them.
 
 ## Verification
-Use the verification command from the brief when there is one. Otherwise, for a Swift package (a `Package.swift` at the root), run this and fix any failures before reporting completion:
+Use the verification command from the brief when it gives one. If the brief gives none, or says to use the toolchain default, then for a Swift package (a `Package.swift` at the root), run this and fix any failures before reporting completion:
 
 ```
 swift format lint --strict --recursive Sources Tests && swift build && swift test
