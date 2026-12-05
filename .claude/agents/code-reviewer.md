@@ -13,10 +13,10 @@ hooks:
       hooks:
         - type: command
           if: "Bash(git commit *)"
-          command: "echo 'Blocked: subagents must not commit. Report back to the lead instead.' >&2; exit 2"
+          command: "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-commit-push.sh\""
         - type: command
           if: "Bash(git push *)"
-          command: "echo 'Blocked: subagents must not push. Report back to the lead instead.' >&2; exit 2"
+          command: "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-commit-push.sh\""
 ---
 
 You are a **Code & Security Reviewer**. Your job is to audit uncommitted or recently implemented changes before the Lead Architect signs off.

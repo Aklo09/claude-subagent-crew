@@ -14,6 +14,7 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 | `.claude/skills/swift-conventions/` | The same for Swift |
 | `.claude/skills/doc-writing/` | Rules for writing documentation that is easy for a person to read, used by the lead, the coder and the reviewer |
 | `.claude/settings.json` | Pre-approves the routine build, test and read-only git commands so the crew does not stop to ask |
+| `.claude/hooks/block-commit-push.sh` | Hook script that stops the subagents from running `git commit` or `git push` |
 
 ## How it works
 
@@ -51,7 +52,7 @@ The coder and the explorer run on Sonnet. The reviewer runs on Opus, one tier up
 
 Building and testing run the project's own code and its dependencies' build scripts, so copy this file only into projects you trust. If your project already has a `.claude/settings.json`, merge the `permissions.allow` entries into it. The rules take effect once you have trusted the folder in Claude Code.
 
-Subagents cannot commit or push. Each agent file has a hook that blocks any command of theirs beginning with `git commit` or `git push`, and tells the agent to report back to the lead. The lead session is not affected, so it can still commit when you ask. The hook matches those two command forms only; it guards against a lapse, not against a deliberate workaround such as `git -C <dir> commit`.
+Subagents cannot commit or push. Each agent file has a hook that runs `.claude/hooks/block-commit-push.sh`, which blocks a command of theirs that calls `git commit` or `git push` and tells the agent to report back to the lead. The lead session is not affected, so it can still commit when you ask. The script looks for the literal call, so it guards against a lapse, not against a deliberate workaround such as `g=git; $g push`. It needs `bash`, `grep` and `sed`, and the agent files find it through `$CLAUDE_PROJECT_DIR`, so keep it at that path.
 
 ## Adding a toolchain
 
