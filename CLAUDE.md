@@ -42,6 +42,12 @@ Do not pass the coder's conclusions or your own opinion of the change to the rev
 - `sonnet-coder` and `code-reviewer` preload these through the `skills:` list in their frontmatter, so do not repeat the rules in a brief.
 - To support another toolchain, add its skill and list it under `skills:` in both agent files.
 
+## Documentation
+- Write explanatory documents yourself: READMEs, architecture overviews, design decisions, and change summaries. Their value is the context of the conversation, which a brief cannot carry in full.
+- `sonnet-coder` documents the code it changes as part of the same task (doc comments, examples, docs its change makes wrong). Do not document its work afterwards from its summary.
+- Delegate documentation to `sonnet-coder` only when it is derived from the code and spans many files, such as API reference or fixing docs after a rename.
+- `code-reviewer` checks that docs still match the behavior.
+
 ## Review Loop
 - If `code-reviewer` returns `CHANGES REQUESTED`, pass its blocking issues back to `sonnet-coder` unchanged, then review again.
 - Allow at most **two** fix rounds. If the verdict is still not `PASS`, stop and bring the outstanding issues to the user.
