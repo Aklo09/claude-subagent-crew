@@ -5,13 +5,19 @@ description: Swift conventions, default verification command and review hazards 
 
 # Swift Conventions
 
-These rules apply to any Swift work in this workflow. The coder follows "Writing Code" and "Verification"; the reviewer checks changes against "Writing Code" and "Review Hazards".
+These rules apply to any Swift work in this workflow. The coder follows "Writing Code", "Documentation" and "Verification"; the reviewer checks changes against "Writing Code" and "Review Hazards", and reports departures from "Documentation" as minor suggestions.
 
 ## Writing Code
 - **Error types:** In library targets, throw specific error types (enums conforming to `Error`). In application targets, general `any Error` handling at the top level is fine.
 - **No force operations outside tests:** In non-test code, do not use force unwrap (`!`), `try!`, `as!`, or implicitly unwrapped optionals. Use `guard let`/`if let`, `try` with `do`/`catch`, and `as?`, or propagate the error with `throws`.
 - **No unsafe constructs:** Do not use `Unsafe*Pointer` types, `withUnsafe*` functions, `unsafeBitCast`, `unowned(unsafe)`, `nonisolated(unsafe)`, or `@unchecked Sendable` unless the brief states that the user has explicitly allowed it for this task. If the task seems to need one, stop and report it as a blocker with the reason.
 - **Formatting:** Formatting is required. Use the formatter the project configures (for example a `.swiftformat` file means SwiftFormat). If it configures none, run `swift format format --in-place --recursive Sources Tests`. Format after making changes and before verification, even when the brief supplies its own verification command.
+
+## Documentation
+The `doc-writing` skill covers readability. This is the Swift format:
+- Use `///` on public declarations. Start with a one-sentence summary, then a blank `///` line before any further detail.
+- Add `- Parameters:`, `- Returns:` and `- Throws:` only where they say something the signature does not. Always document what a throwing function throws and when.
+- Refer to other symbols with double backticks (for example ``` ``Parser/parse(_:)`` ```) so that DocC links them.
 
 ## Verification
 Use the verification command from the brief when there is one. Otherwise, for a Swift package (a `Package.swift` at the root), run this and fix any failures before reporting completion:

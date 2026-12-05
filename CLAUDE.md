@@ -38,7 +38,7 @@ A subagent knows only what is in its brief. Always pass the fields below.
 Do not pass the coder's conclusions or your own opinion of the change to the reviewer. It should form an independent read.
 
 ## Toolchain Conventions
-- Toolchain-specific rules (coding conventions, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions` and `swift-conventions`.
+- Toolchain-specific rules (coding conventions, doc comment format, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions` and `swift-conventions`.
 - `sonnet-coder` and `code-reviewer` preload these through the `skills:` list in their frontmatter, so do not repeat the rules in a brief.
 - To support another toolchain, add its skill and list it under `skills:` in both agent files.
 
@@ -47,6 +47,7 @@ Do not pass the coder's conclusions or your own opinion of the change to the rev
 - `sonnet-coder` documents the code it changes as part of the same task (doc comments, examples, docs its change makes wrong). Do not document its work afterwards from its summary.
 - Delegate documentation to `sonnet-coder` only when it is derived from the code and spans many files, such as API reference or fixing docs after a rename.
 - `code-reviewer` checks that docs still match the behavior.
+- Readability rules live in the `doc-writing` skill. Load it before you write or edit any documentation. `sonnet-coder` and `code-reviewer` preload it, so do not repeat its rules in a brief.
 
 ## Review Loop
 - If `code-reviewer` returns `CHANGES REQUESTED`, pass its blocking issues back to `sonnet-coder` unchanged, then review again.

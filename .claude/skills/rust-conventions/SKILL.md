@@ -5,13 +5,20 @@ description: Rust conventions, default verification command and review hazards f
 
 # Rust Conventions
 
-These rules apply to any Rust work in this workflow. The coder follows "Writing Code" and "Verification"; the reviewer checks changes against "Writing Code" and "Review Hazards".
+These rules apply to any Rust work in this workflow. The coder follows "Writing Code", "Documentation" and "Verification"; the reviewer checks changes against "Writing Code" and "Review Hazards", and reports departures from "Documentation" as minor suggestions.
 
 ## Writing Code
 - **Error types:** Use `thiserror` in library crates and `anyhow` in application (binary) crates.
 - **No `unwrap`/`expect` outside tests:** In non-test code, propagate errors with `?` or handle them explicitly.
 - **No `unsafe`:** Do not write `unsafe` code unless the brief states that the user has explicitly allowed it for this task. If the task seems to need it, stop and report it as a blocker with the reason.
 - **Formatting:** `cargo fmt` is required. Run `cargo fmt --all` after making changes and before verification, even when the brief supplies its own verification command.
+
+## Documentation
+The `doc-writing` skill covers readability. This is the Rust format:
+- Use `///` on public items and `//!` for module and crate docs. Start with a one-sentence summary.
+- Add an `# Errors` section to a function that returns `Result`, saying when it fails.
+- Add a `# Panics` section if the function can panic, and a `# Safety` section to any `unsafe fn`.
+- Put usage examples under `# Examples`. They are compiled and run by `cargo test`, so they must pass.
 
 ## Verification
 Use the verification command from the brief when there is one. Otherwise run this and fix any failures before reporting completion:

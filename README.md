@@ -1,6 +1,6 @@
 # claude-subagent-crew
 
-A template for [Claude Code](https://claude.com/claude-code) that turns the main session into a lead that plans and verifies, and hands exploration, implementation and review to three subagents. Language-specific rules are kept in one skill per toolchain, so the same crew works across projects.
+A template for [Claude Code](https://claude.com/claude-code) that turns the main session into a lead that plans and verifies, and hands exploration, implementation and review to three subagents. Language-specific rules are kept in one skill per toolchain, so the same crew works across projects, and a shared skill keeps the documentation they write readable.
 
 ## What's in it
 
@@ -12,6 +12,7 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 | `.claude/agents/code-reviewer.md` | Reviews the change against the original goal, runs the tests, and returns `PASS` or `CHANGES REQUESTED` |
 | `.claude/skills/rust-conventions/` | Rust writing rules, default verification command and review hazards |
 | `.claude/skills/swift-conventions/` | The same for Swift |
+| `.claude/skills/doc-writing/` | Rules for writing documentation that is easy for a person to read, used by the lead, the coder and the reviewer |
 
 ## How it works
 
@@ -20,7 +21,7 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 3. For multi-file, security-sensitive or core changes, `code-reviewer` checks the result. Blocking issues go back to the coder, for at most two rounds.
 4. The lead reads the actual diff and confirms the verification passed before reporting the task as done.
 
-Small jobs are not delegated: the lead does single-file reads, quick searches and short edits itself.
+Small jobs are not delegated: the lead does single-file reads, quick searches and short edits itself. It also writes READMEs and design notes itself, while the coder documents the code it changes.
 
 ## Using it
 
@@ -34,7 +35,7 @@ The subagents run on Sonnet. To change that, edit the `model:` line in each agen
 
 The coder and reviewer contain no language-specific rules. They preload every skill listed in their frontmatter and apply the one that matches the code they are working on.
 
-1. Create `.claude/skills/<toolchain>-conventions/SKILL.md` with these three sections:
+1. Create `.claude/skills/<toolchain>-conventions/SKILL.md` with these four sections:
 
    ```markdown
    ---
@@ -46,6 +47,9 @@ The coder and reviewer contain no language-specific rules. They preload every sk
 
    ## Writing Code
    Rules the coder must follow. The reviewer treats a violation as blocking.
+
+   ## Documentation
+   The doc comment format for the language. Readability rules are in the `doc-writing` skill.
 
    ## Verification
    The default lint and test command, used when the brief does not give one.
