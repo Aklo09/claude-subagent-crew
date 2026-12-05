@@ -5,7 +5,7 @@ description: Swift conventions, default verification command and review hazards 
 
 # Swift Conventions
 
-These rules apply to any Swift work in this workflow. The coder follows "Writing Code", "Documentation" and "Verification"; the reviewer checks changes against "Writing Code" and "Review Hazards", and reports departures from "Documentation" as minor suggestions.
+These rules apply to any Swift work in this workflow. The coder follows "Writing Code", "Documentation" and "Verification"; the reviewer checks changes against "Writing Code" and "Review Hazards", reports departures from "Documentation" as minor suggestions, and sets up probes as "Probes" describes.
 
 ## Writing Code
 - **Error types:** In library targets, throw specific error types (enums conforming to `Error`). In application targets, general `any Error` handling at the top level is fine.
@@ -38,3 +38,9 @@ When reviewing Swift changes, check for:
 4. **Retain cycles:** Stored or escaping closures that capture `self` strongly, delegate properties that are not `weak`, and `unowned` references that can outlive their target.
 5. **Unjustified unsafe constructs:** Any unsafe construct from the list above without a comment explaining why it is sound.
 6. **Silenced diagnostics:** `// swiftlint:disable`, `// swift-format-ignore`, `@preconcurrency`, or `@unchecked Sendable` added only to make the build or linter pass.
+
+## Probes
+A probe is a throwaway program the reviewer writes to see what the code does at runtime. For Swift:
+- Create a separate package in a directory outside the repository, with one executable target.
+- In its `Package.swift`, depend on the package under review by absolute path, `.package(path: "<absolute path>")`, and add the product to the executable target's dependencies.
+- Import the module in `Sources/<target>/main.swift`, print the results, and run it with `swift run`.

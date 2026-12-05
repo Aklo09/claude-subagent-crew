@@ -9,7 +9,7 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 | `CLAUDE.md` | Rules for the main session: when to delegate, what each brief must contain, the review loop, and how to verify the result |
 | `.claude/agents/codebase-explorer.md` | Read-only agent that traces code and reports with `file:line` references |
 | `.claude/agents/sonnet-coder.md` | Implements a scoped brief, runs the verification command, and reports `DONE` or `BLOCKED` |
-| `.claude/agents/code-reviewer.md` | Reviews the change against the original goal, runs the tests, and returns `PASS` or `CHANGES REQUESTED` |
+| `.claude/agents/code-reviewer.md` | Reviews the change against the original goal, runs the tests, checks runtime behavior with throwaway probes, and returns `PASS` or `CHANGES REQUESTED` |
 | `.claude/skills/rust-conventions/` | Rust writing rules, default verification command and review hazards |
 | `.claude/skills/swift-conventions/` | The same for Swift |
 | `.claude/skills/doc-writing/` | Rules for writing documentation that is easy for a person to read, used by the lead, the coder and the reviewer |
@@ -46,19 +46,21 @@ The coder and the explorer run on Sonnet. The reviewer runs on Opus, one tier up
 
 `.claude/settings.json` lets these commands run without a permission prompt, for the lead and the subagents alike:
 
-- `cargo fmt`, `clippy`, `check`, `build`, `test` and `doc`
-- `swift format`, `build` and `test`
+- `cargo fmt`, `clippy`, `check`, `build`, `test`, `run` and `doc`
+- `swift format`, `build`, `test` and `run`
 - `git status`, `diff`, `log` and `show`
 
 Building and testing run the project's own code and its dependencies' build scripts, so copy this file only into projects you trust. If your project already has a `.claude/settings.json`, merge the `permissions.allow` entries into it. The rules take effect once you have trusted the folder in Claude Code.
 
 Subagents cannot commit or push. Each agent file has a hook that runs `.claude/hooks/block-commit-push.sh`, which blocks a command of theirs that calls `git commit` or `git push` and tells the agent to report back to the lead. The lead session is not affected, so it can still commit when you ask. The script looks for the literal call, so it guards against a lapse, not against a deliberate workaround such as `g=git; $g push`. It needs `bash`, `grep` and `sed`, and the agent files find it through `$CLAUDE_PROJECT_DIR`, so keep it at that path.
 
+The reviewer never changes the project, but it may build small throwaway programs outside it to see what the code does at runtime, and it lists each one in its report. Creating those files uses commands that are not pre-approved (`mkdir`, writing a file), so expect a prompt for them unless your permission mode allows them.
+
 ## Adding a toolchain
 
 The coder and reviewer contain no language-specific rules. They preload every skill listed in their frontmatter and apply the one that matches the code they are working on.
 
-1. Create `.claude/skills/<toolchain>-conventions/SKILL.md` with these four sections:
+1. Create `.claude/skills/<toolchain>-conventions/SKILL.md` with these five sections:
 
    ```markdown
    ---
@@ -79,6 +81,9 @@ The coder and reviewer contain no language-specific rules. They preload every sk
 
    ## Review Hazards
    Language-specific mistakes the reviewer should look for.
+
+   ## Probes
+   How the reviewer sets up a throwaway program that calls the code under review.
    ```
 
 2. Add the skill's name under `skills:` in both `.claude/agents/sonnet-coder.md` and `.claude/agents/code-reviewer.md`.
