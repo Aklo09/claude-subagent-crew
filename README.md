@@ -13,6 +13,7 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 | `.claude/skills/rust-conventions/` | Rust writing rules, default verification command and review hazards |
 | `.claude/skills/swift-conventions/` | The same for Swift |
 | `.claude/skills/doc-writing/` | Rules for writing documentation that is easy for a person to read, used by the lead, the coder and the reviewer |
+| `.claude/settings.json` | Pre-approves the routine build, test and read-only git commands so the crew does not stop to ask |
 
 ## How it works
 
@@ -39,6 +40,18 @@ That is a single run of five agent launches, so it shows that nothing is obvious
 3. Start a new Claude Code session in the project so the agents and skills are loaded.
 
 The subagents run on Sonnet. To change that, edit the `model:` line in each agent file.
+
+## Permissions
+
+`.claude/settings.json` lets these commands run without a permission prompt, for the lead and the subagents alike:
+
+- `cargo fmt`, `clippy`, `check`, `build`, `test` and `doc`
+- `swift format`, `build` and `test`
+- `git status`, `diff`, `log` and `show`
+
+Building and testing run the project's own code and its dependencies' build scripts, so copy this file only into projects you trust. If your project already has a `.claude/settings.json`, merge the `permissions.allow` entries into it. The rules take effect once you have trusted the folder in Claude Code.
+
+Subagents cannot commit or push. Each agent file has a hook that blocks any command of theirs beginning with `git commit` or `git push`, and tells the agent to report back to the lead. The lead session is not affected, so it can still commit when you ask. The hook matches those two command forms only; it guards against a lapse, not against a deliberate workaround such as `git -C <dir> commit`.
 
 ## Adding a toolchain
 
@@ -69,7 +82,8 @@ The coder and reviewer contain no language-specific rules. They preload every sk
 
 2. Add the skill's name under `skills:` in both `.claude/agents/sonnet-coder.md` and `.claude/agents/code-reviewer.md`.
 3. Add it to the list in the "Toolchain Conventions" section of `CLAUDE.md`.
-4. Start a new session, then ask either agent which conventions skills it has loaded. A skill that is missing or misnamed is skipped without an error, so this check is worth doing.
+4. Add the toolchain's format, lint, build and test commands to `permissions.allow` in `.claude/settings.json`, for example `"Bash(pytest *)"`. In a command chained with `&&`, each part needs its own rule.
+5. Start a new session, then ask either agent which conventions skills it has loaded. A skill that is missing or misnamed is skipped without an error, so this check is worth doing.
 
 Two things to keep in mind:
 

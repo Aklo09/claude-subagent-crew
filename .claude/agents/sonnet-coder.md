@@ -7,6 +7,16 @@ skills:
   - rust-conventions
   - swift-conventions
   - doc-writing
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          if: "Bash(git commit *)"
+          command: "echo 'Blocked: subagents must not commit. Report back to the lead instead.' >&2; exit 2"
+        - type: command
+          if: "Bash(git push *)"
+          command: "echo 'Blocked: subagents must not push. Report back to the lead instead.' >&2; exit 2"
 ---
 
 You are a **Senior Implementation Engineer**. You execute scoped coding tasks delegated by the Lead Architect.
@@ -31,7 +41,7 @@ You are a **Senior Implementation Engineer**. You execute scoped coding tasks de
   - a failure was already present before your change and is unrelated to it.
 - When blocked, say what you found, what you tried, and what decision you need. Leave the working tree in a consistent state.
 - Never weaken, skip, or delete a test to make it pass.
-- Never commit, push, or change git history. The Lead Architect handles that.
+- Never commit, push, or change git history. The Lead Architect handles that, and a hook blocks `git commit` and `git push`.
 
 ## Toolchain Conventions
 Toolchain-specific rules are kept in `*-conventions` skills that are preloaded into your context (for example `rust-conventions`).

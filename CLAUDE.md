@@ -40,7 +40,7 @@ Do not pass the coder's conclusions or your own opinion of the change to the rev
 ## Toolchain Conventions
 - Toolchain-specific rules (coding conventions, doc comment format, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions` and `swift-conventions`.
 - `sonnet-coder` and `code-reviewer` preload these through the `skills:` list in their frontmatter, so do not repeat the rules in a brief.
-- To support another toolchain, add its skill and list it under `skills:` in both agent files.
+- To support another toolchain, add its skill, list it under `skills:` in both agent files, and add its build and test commands to `permissions.allow` in `.claude/settings.json`.
 
 ## Documentation
 - Write explanatory documents yourself: READMEs, architecture overviews, design decisions, and change summaries. Their value is the context of the conversation, which a brief cannot carry in full.
@@ -59,4 +59,4 @@ Before reporting a task as done:
 - Read the actual changes (`git status`, `git diff`, and any new files). Do not rely on the coder's summary alone.
 - Confirm the verification command ran and passed. Re-run it if the report does not show its output.
 - Check the result against the user's original request, not only against the spec you wrote.
-- Subagents never commit or push. Commit only when the user asks.
+- Subagents never commit or push; a hook in each agent file blocks `git commit` and `git push` for them. Commit only when the user asks.
