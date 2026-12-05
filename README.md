@@ -39,7 +39,7 @@ That is a single run of five agent launches, so it shows that nothing is obvious
 2. Edit the conventions skills to match your own rules. The ones shipped here are opinionated (for example, no `unwrap` outside tests in Rust).
 3. Start a new Claude Code session in the project so the agents and skills are loaded.
 
-The subagents run on Sonnet. To change that, edit the `model:` line in each agent file.
+The coder and the explorer run on Sonnet. The reviewer runs on Opus, one tier up, so that it does not share the coder's blind spots. To change either, edit the `model:` line in the agent file.
 
 ## Permissions
 

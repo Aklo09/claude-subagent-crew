@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Reviews git diffs and recent changes for logic bugs, edge cases, security vulnerabilities, missing tests, and unintended side effects before finalizing a task. Use after any multi-file feature, security-sensitive change, or core refactor.
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 skills:
   - rust-conventions
