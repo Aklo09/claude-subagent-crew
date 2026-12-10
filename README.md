@@ -16,6 +16,7 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 | `.claude/settings.json` | Pre-approves the routine build, test and read-only git commands so the crew does not stop to ask |
 | `.claude/hooks/block-commit-push.sh` | Hook script that stops the subagents from running `git commit` or `git push` |
 | `.claude/hooks/memory-writes-only.sh` | Hook script that lets the explorer write its project map and nothing else |
+| `.claude/scripts/toolchain.sh` | Adds or removes a toolchain conventions skill and updates every file that names it |
 
 ## How it works
 
@@ -67,45 +68,44 @@ A subagent starts with none of the lead's context. Launching the coder costs abo
 
 The map is not free: the memory instructions add about 4.5k tokens to every explorer launch. Remove the `memory:` line if exploring your project costs less than that. Memory also needs Claude Code's auto memory to be on, and it gives the explorer the `Write` and `Edit` tools; the hook `memory-writes-only.sh` blocks both outside the memory folder.
 
-To lower the fixed cost further, remove the conventions skills you do not use from the `skills:` lists in `sonnet-coder.md` and `code-reviewer.md`. Each listed skill is loaded on every run.
+To lower the fixed cost further, remove the toolchains you do not use, for example with `bash .claude/scripts/toolchain.sh remove swift swift`. Each listed skill is loaded on every run.
 
-## Adding a toolchain
+## Adding or removing a toolchain
 
-The coder and reviewer contain no language-specific rules. They preload every skill listed in their frontmatter and apply the one that matches the code they are working on.
+The coder and reviewer contain no language-specific rules. They preload every skill listed in their frontmatter and apply the one that matches the code they are working on. A toolchain is named in four places, so a script keeps them in step:
 
-1. Create `.claude/skills/<toolchain>-conventions/SKILL.md` with these five sections:
+```
+bash .claude/scripts/toolchain.sh list
+bash .claude/scripts/toolchain.sh add python pytest ruff "python -m"
+bash .claude/scripts/toolchain.sh remove swift swift
+```
 
-   ```markdown
-   ---
-   name: python-conventions
-   description: Python conventions, default verification command and review hazards for this workflow. Use when writing, changing or reviewing Python code.
-   ---
+The first argument is the toolchain; its skill is then named `<toolchain>-conventions`. Any further arguments are the start of commands the crew may run without a permission prompt.
 
-   # Python Conventions
+`add` does four things:
 
-   ## Writing Code
-   Rules the coder must follow. The reviewer treats a violation as blocking.
+- creates `.claude/skills/<toolchain>-conventions/SKILL.md` from a template;
+- lists the skill under `skills:` in `sonnet-coder.md` and `code-reviewer.md`;
+- adds it to the list in the "Toolchain Conventions" section of `CLAUDE.md`;
+- adds a `Bash(<command> *)` rule to `permissions.allow` in `.claude/settings.json` for each command given.
 
-   ## Documentation
-   The doc comment format for the language. Readability rules are in the `doc-writing` skill.
+`remove` undoes them and deletes the skill's folder. It withdraws only the pre-approvals you name: `remove swift swift` drops every rule that starts with `swift`, and `remove swift` alone leaves them in place.
 
-   ## Verification
-   The default lint and test command, used when the brief does not give one.
+After `add`, fill in the template. Until you do, it tells the agents to follow the patterns already in the code. It has five sections:
 
-   ## Review Hazards
-   Language-specific mistakes the reviewer should look for.
+| Section | What goes in it |
+|---|---|
+| Writing Code | Rules the coder must follow. The reviewer treats a violation as blocking. |
+| Documentation | The doc comment format for the language. Readability rules are in the `doc-writing` skill. |
+| Verification | The default format, lint and test command, used when the brief does not give one. In a command chained with `&&`, each part needs its own pre-approval. |
+| Review Hazards | Language-specific mistakes the reviewer should look for. |
+| Probes | How the reviewer sets up a throwaway program that calls the code under review. |
 
-   ## Probes
-   How the reviewer sets up a throwaway program that calls the code under review.
-   ```
+Then start a new session and ask either agent which conventions skills it has loaded. A skill that is missing or misnamed is skipped without an error, so this check is worth doing.
 
-2. Add the skill's name under `skills:` in both `.claude/agents/sonnet-coder.md` and `.claude/agents/code-reviewer.md`.
-3. Add it to the list in the "Toolchain Conventions" section of `CLAUDE.md`.
-4. Add the toolchain's format, lint, build and test commands to `permissions.allow` in `.claude/settings.json`, for example `"Bash(pytest *)"`. In a command chained with `&&`, each part needs its own rule.
-5. Start a new session, then ask either agent which conventions skills it has loaded. A skill that is missing or misnamed is skipped without an error, so this check is worth doing.
+Three things to keep in mind:
 
-Two things to keep in mind:
-
+- The script edits files in place. Commit first, so that `git diff` shows exactly what it changed.
 - Every listed skill is loaded on every run, whatever the project's language. Keep each one short and limited to rules that differ from what the model would do anyway.
 - Do not set `disable-model-invocation: true` on a conventions skill. Skills with that flag cannot be preloaded into subagents.
 

@@ -51,7 +51,7 @@ Do not pass the coder's conclusions or your own opinion of the change to the rev
 - Toolchain-specific rules (coding conventions, doc comment format, default verification command, review hazards) live in one skill per toolchain: `.claude/skills/<toolchain>-conventions/SKILL.md`. Currently: `rust-conventions` and `swift-conventions`.
 - `sonnet-coder` and `code-reviewer` preload these through the `skills:` list in their frontmatter, so do not repeat the rules in a brief.
 - Some conventions can be lifted only by the user, such as the ban on `unsafe` code. Say in a brief that such a rule is lifted only when the user has allowed it for this task. Never grant it on your own judgment; if a task seems to need it, ask the user.
-- To support another toolchain, add its skill, list it under `skills:` in both agent files, and add its build and test commands to `permissions.allow` in `.claude/settings.json`.
+- To add or remove a toolchain, run `.claude/scripts/toolchain.sh add <toolchain> [command ...]` or `remove`. It creates or deletes the skill, edits the `skills:` list in both agent files, this section's list, and `permissions.allow` in `.claude/settings.json`. A new skill is a template: fill in its sections before relying on it.
 
 ## Documentation
 - Write explanatory documents yourself: READMEs, architecture overviews, design decisions, and change summaries. Their value is the context of the conversation, which a brief cannot carry in full.
