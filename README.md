@@ -38,7 +38,9 @@ That is a single run of five agent launches, so it shows that nothing is obvious
 
 ## Using it
 
-1. Copy `CLAUDE.md` and the `.claude/` folder into the root of your project. If the project already has a `CLAUDE.md`, merge the contents.
+1. Get the files into your project.
+   - **New project:** click **Use this template** on the repository's GitHub page. Your new repository starts with all of these files; replace this README and the license with your own.
+   - **Existing project:** copy `CLAUDE.md` and the `.claude/` folder into its root. If the project already has a `CLAUDE.md`, merge the contents.
 2. Edit the conventions skills to match your own rules. The ones shipped here are opinionated (for example, no `unwrap` outside tests in Rust).
 3. Start a new Claude Code session in the project so the agents and skills are loaded.
 
