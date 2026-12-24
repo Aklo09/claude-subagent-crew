@@ -58,7 +58,7 @@ Do not pass the coder's conclusions or your own opinion of the change to the rev
 - `sonnet-coder` documents the code it changes as part of the same task (doc comments, examples, docs its change makes wrong). Do not document its work afterwards from its summary.
 - Delegate documentation to `sonnet-coder` only when it is derived from the code and spans many files, such as API reference or fixing docs after a rename.
 - `code-reviewer` checks that docs still match the behavior.
-- Readability rules live in the `doc-writing` skill. Load it before you write or edit any documentation. `sonnet-coder` and `code-reviewer` preload it, so do not repeat its rules in a brief.
+- Load the `doc-writing` skill before you write or edit markdown, and the matching `*-conventions` skill before you write or edit doc comments; follow its "Documentation" section and read any file it points to. `sonnet-coder` and `code-reviewer` preload these skills, so do not repeat their rules in a brief.
 
 ## Review Loop
 - If `code-reviewer` returns `CHANGES REQUESTED`, send its blocking issues, unchanged, to the same `sonnet-coder`. Then send the list of files the fix changed to the same `code-reviewer` for a new verdict.

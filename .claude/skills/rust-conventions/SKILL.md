@@ -14,20 +14,22 @@ These rules apply to any Rust work in this workflow. The coder follows "Writing 
 - **Formatting:** `cargo fmt` is required. Run `cargo fmt --all` after making changes and before verification, even when the brief supplies its own verification command.
 
 ## Documentation
-The `doc-writing` skill covers readability. This is the Rust format:
-- Use `///` on public items and `//!` for module and crate docs. Start with a one-sentence summary.
-- Add an `# Errors` section to a function that returns `Result`, saying when it fails.
-- Add a `# Panics` section if the function can panic, and a `# Safety` section to any `unsafe fn`.
-- Put usage examples under `# Examples`. They are compiled and run by `cargo test`, so they must pass.
+The full rules for `///` and `//!` comments are in [doc-comments.md](doc-comments.md), next to this file (`.claude/skills/rust-conventions/doc-comments.md` from the project root). Read it before you write, edit or review Rust doc comments, including those on a public item you add. It is complete on its own; the `doc-writing` skill is for markdown.
+
+The minimum, which it explains:
+- Use `///` on public items and `//!` for module and crate docs. Take every claim from the code, not from the item's name.
+- Start with a one-sentence summary that makes sense alone in an index. Then say what the signature cannot: units, ranges, edge cases, the meaning of `None`.
+- Add `# Errors` to a public function that returns `Result`, `# Panics` if a caller can trigger a panic, and `# Safety` to any `unsafe fn`.
+- Put examples last, under `# Examples`. `cargo test` compiles and runs those of a library crate, so they must pass.
 
 ## Verification
 Use the verification command from the brief when it gives one. If the brief gives none, or says to use the toolchain default, run this from the crate or workspace root and fix any failures before reporting completion:
 
 ```
-cargo fmt --all -- --check && cargo clippy -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D unsafe_code && cargo clippy --all-targets -- -D warnings && cargo test
+cargo fmt --all -- --check && cargo clippy -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D unsafe_code && cargo clippy --all-targets -- -D warnings && cargo test && cargo doc --all-features --no-deps --config 'build.rustdocflags=["-D", "warnings"]'
 ```
 
-The first `clippy` run covers non-test code only and enforces the `unwrap`/`expect` and `unsafe` rules above; the second covers tests, where `unwrap` and `expect` are allowed. If the brief states that the user allowed `unsafe` for this task, leave out `-D unsafe_code`.
+The first `clippy` run covers non-test code only and enforces the `unwrap`/`expect` and `unsafe` rules above; the second covers tests, where `unwrap` and `expect` are allowed. `cargo doc` fails on documentation warnings, such as a broken link or a public item's docs linking to a private one. If the brief states that the user allowed `unsafe` for this task, leave out `-D unsafe_code`.
 
 ## Review Hazards
 When reviewing Rust changes, check for:

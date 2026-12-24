@@ -14,7 +14,7 @@ These rules apply to any Swift work in this workflow. The coder follows "Writing
 - **Formatting:** Formatting is required. Use the formatter the project configures (for example a `.swiftformat` file means SwiftFormat). If it configures none, run `swift format format --in-place --recursive Sources Tests`. Format after making changes and before verification, even when the brief supplies its own verification command.
 
 ## Documentation
-The `doc-writing` skill covers readability. This is the Swift format:
+Apply the `doc-writing` skill to doc comments too, for readability. This is the Swift format:
 - Use `///` on public declarations. Start with a one-sentence summary, then a blank `///` line before any further detail.
 - Add `- Parameters:`, `- Returns:` and `- Throws:` only where they say something the signature does not. Always document what a throwing function throws and when.
 - Refer to other symbols with double backticks (for example ``` ``Parser/parse(_:)`` ```) so that DocC links them.

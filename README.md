@@ -10,9 +10,9 @@ A template for [Claude Code](https://claude.com/claude-code) that turns the main
 | `.claude/agents/codebase-explorer.md` | Read-only agent that traces code and reports with `file:line` references; it keeps a map of the project between sessions |
 | `.claude/agents/sonnet-coder.md` | Implements a scoped brief, runs the verification command, and reports `DONE` or `BLOCKED` |
 | `.claude/agents/code-reviewer.md` | Reviews the change against the original goal, runs the tests, checks runtime behavior with throwaway probes, and returns `PASS` or `CHANGES REQUESTED` |
-| `.claude/skills/rust-conventions/` | Rust writing rules, default verification command and review hazards |
+| `.claude/skills/rust-conventions/` | Rust writing rules, default verification command and review hazards, with the detailed rules for doc comments in `doc-comments.md` |
 | `.claude/skills/swift-conventions/` | The same for Swift |
-| `.claude/skills/doc-writing/` | Rules for writing documentation that is easy for a person to read, used by the lead, the coder and the reviewer |
+| `.claude/skills/doc-writing/` | Rules for writing READMEs, guides and other markdown that is easy for a person to read, used by the lead, the coder and the reviewer |
 | `.claude/settings.json` | Pre-approves the routine build, test and read-only git commands so the crew does not stop to ask |
 | `.claude/hooks/block-commit-push.sh` | Hook script that stops the subagents from running `git commit` or `git push` |
 | `.claude/hooks/memory-writes-only.sh` | Hook script that lets the explorer write its project map and nothing else |
@@ -50,7 +50,7 @@ The coder and the explorer run on Sonnet. The reviewer runs on Opus, one tier up
 
 `.claude/settings.json` lets these commands run without a permission prompt, for the lead and the subagents alike:
 
-- `cargo fmt`, `clippy`, `check`, `build`, `test`, `run` and `doc`
+- `cargo fmt`, `clippy`, `check`, `build`, `test`, `run`, `doc` and `rustdoc`
 - `swift format`, `build`, `test` and `run`
 - `git status`, `diff`, `log` and `show`
 
@@ -98,7 +98,7 @@ After `add`, fill in the template. Until you do, it tells the agents to follow t
 | Section | What goes in it |
 |---|---|
 | Writing Code | Rules the coder must follow. The reviewer treats a violation as blocking. |
-| Documentation | The doc comment format for the language. Readability rules are in the `doc-writing` skill. |
+| Documentation | The rules for doc comments in the language, and whether the `doc-writing` skill applies to them as well. |
 | Verification | The default format, lint and test command, used when the brief does not give one. In a command chained with `&&`, each part needs its own pre-approval. |
 | Review Hazards | Language-specific mistakes the reviewer should look for. |
 | Probes | How the reviewer sets up a throwaway program that calls the code under review. |
@@ -108,7 +108,7 @@ Then start a new session and ask either agent which conventions skills it has lo
 Three things to keep in mind:
 
 - The script edits files in place. Commit first, so that `git diff` shows exactly what it changed.
-- Every listed skill is loaded on every run, whatever the project's language. Keep each one short and limited to rules that differ from what the model would do anyway.
+- Every listed skill is loaded on every run, whatever the project's language. Keep each one short and limited to rules that differ from what the model would do anyway. Put longer guidance in a separate file in the skill's folder and say in `SKILL.md` when to read it, as `rust-conventions` does with `doc-comments.md`; it is then loaded only when needed.
 - Do not set `disable-model-invocation: true` on a conventions skill. Skills with that flag cannot be preloaded into subagents.
 
 ## License

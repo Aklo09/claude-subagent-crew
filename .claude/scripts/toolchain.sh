@@ -221,7 +221,7 @@ These rules apply to any $title work in this workflow. The coder follows "Writin
 TODO: the rules the coder must follow, one per line. The reviewer treats a violation as blocking, so list only rules you mean to enforce. For example: how errors are reported, which constructs are forbidden outside tests, and the formatter to run before verification.
 
 ## Documentation
-The \`doc-writing\` skill covers readability. This is the $title format:
+Apply the \`doc-writing\` skill to doc comments too, for readability. This is the $title format:
 
 TODO: the doc comment syntax, and which parts are required (parameters, errors, examples).
 
